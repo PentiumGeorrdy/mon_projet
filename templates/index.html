@@ -4,197 +4,33 @@
     <meta charset="utf-8">
     <title>Ma Galerie Photo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #faf9f7;
-            --text: #2d1e1a;
-            --accent: #e67e22;
-            --gray: #666;
-        }
-        body {
-            margin: 0;
-            background: var(--bg);
-            font-family: 'Inter', sans-serif;
-            color: var(--text);
-        }
-        h1 {
-            font-family: 'Playfair Display', serif;
-            text-align: center;
-            font-size: 3.8rem;
-            margin: 60px 20px 50px;
-            color: var(--text);
-        }
-
-        /* GRILLE RÉDUITE ET PLUS ÉLÉGANTE */
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);   /* 4 colonnes au lieu de 3 = plus compact */
-            gap: 20px;                               /* espace réduit */
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-        .photo-card {
-            background: white;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            transition: all 0.4s ease;
-            position: relative;
-            opacity: 0;
-            transform: translateY(30px);
-            animation: fadeIn 0.7s forwards;
-        }
-        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
-
-        .photo-card:hover {
-            transform: translateY(-12px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.16);
-        }
-
-        /* IMAGE PLUS PETITE */
-        .photo-card img {
-            width: 100%;
-            height: 280px;            /* ← Réduit de 380 → 280px */
-            object-fit: cover;
-            display: block;
-        }
-
-        .overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(transparent, rgba(0,0,0,0.75));
-            color: white;
-            padding: 30px 16px 16px;
-            transform: translateY(15px);
-            opacity: 0;
-            transition: all 0.4s ease;
-        }
-        .photo-card:hover .overlay {
-            transform: translateY(0);
-            opacity: 1;
-        }
-        .overlay h3 {
-            margin: 0 0 6px;
-            font-family: 'Playfair Display', serif;
-            font-size: 1.2rem;
-        }
-        .overlay .date {
-            font-size: 0.85rem;
-            opacity: 0.9;
-        }
-        .caption {
-            margin-top: 6px;
-            font-style: italic;
-            font-size: 0.9rem;
-        }
-
-        /* Bouton Voir plus */
-        .load-more {
-            text-align: center;
-            margin: 70px 0 100px;
-        }
-        .load-more button {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 14px 44px;
-            font-size: 1.2rem;
-            font-weight: 600;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 10px 30px rgba(230, 126, 34, 0.3);
-        }
-        .load-more button:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 40px rgba(230, 126, 34, 0.4);
-        }
-        .load-more button.hidden { display: none; }
-
-        footer {
-            text-align: center;
-            padding: 100px 20px 50px;
-            color: var(--gray);
-            font-size: 0.95rem;
-        }
-        .heart { color: #e74c3c; font-size: 1.4em; }
-
-        /* Responsive amélioré */
-        @media (max-width: 1200px) {
-            .gallery { grid-template-columns: repeat(3, 1fr); }
-        }
-        @media (max-width: 900px) {
-            .gallery { grid-template-columns: repeat(2, 1fr); gap: 18px; }
-            .photo-card img { height: 260px; }
-        }
-        @media (max-width: 640px) {
-            .gallery { grid-template-columns: 1fr; padding: 0 15px; }
-            .photo-card img { height: 280px; }
-            h1 { font-size: 3rem; }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 
 <h1>Ma Galerie Photo</h1>
+<a href="{{ url_for('photo.ajouter') }}" class="add-btn">Ajouter une photo</a>
 
-<div class="gallery" id="gallery">
-    {% for post in posts[:12] %}
-    <div class="photo-card" style="animation-delay: {{ loop.index0 * 0.08 }}s;">
+<!-- Boucle Jinja qui affiche chaque photo -->
+<div class="gallery">
+    {% for post in posts %}
+    <div class="card">
+        <button class="delete-btn" data-id="{{ post.id }}">×</button>
+        
         <img src="{{ url_for('static', filename='images/' + post.image) }}" alt="{{ post.titre }}">
-        <div class="overlay">
+
+        <div class="info">
             <h3>{{ post.titre }}</h3>
-            <div class="date">{{ post.date.strftime('%d %B %Y') }}</div>
-            <div class="caption">{{ post.caption }}</div>
+            <p class="date">{{ post.date.strftime('%d %B %Y') }}</p>
+        </div>
+
+        <div class="description-overlay">
+            <p>{{ post.caption|default('Aucune description') }}</p>
         </div>
     </div>
     {% endfor %}
 </div>
 
-<div class="load-more">
-    <button id="loadMoreBtn">Voir plus de photos</button>
-</div>
-
-<footer>
-    Fait avec Heart et Flask • {{ now|strftime("%Y") }}
-</footer>
-
-<script>
-    const allPosts = {{ posts|tojson }};
-    let displayed = 12;
-
-    document.getElementById('loadMoreBtn').addEventListener('click', function() {
-        const gallery = document.getElementById('gallery');
-        const button = this;
-        const nextPosts = allPosts.slice(displayed, displayed + 12);
-        displayed += 12;
-
-        nextPosts.forEach((post, i) => {
-            const card = document.createElement('div');
-            card.className = 'photo-card';
-            card.style.animationDelay = `${i * 0.08}s`;
-            card.innerHTML = `
-                <img src="/static/images/${post.image}" alt="${post.titre}">
-                <div class="overlay">
-                    <h3>${post.titre}</h3>
-                    <div class="date">${new Date(post.date).toLocaleDateString('fr-FR', 
-                        {day:'numeric', month:'long', year:'numeric'})}</div>
-                    <div class="caption">${post.caption || ''}</div>
-                </div>
-            `;
-            gallery.appendChild(card);
-        });
-
-        if (displayed >= allPosts.length) button.classList.add('hidden');
-    });
-
-    if ({{ posts|length }} <= 12) {
-        document.getElementById('loadMoreBtn').classList.add('hidden');
-    }
-</script>
-
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

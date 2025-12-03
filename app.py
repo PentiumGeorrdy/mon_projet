@@ -1,104 +1,41 @@
-from flask import Flask, render_template
-from datetime import date, datetime
-import locale
+from flask import Flask         # Crée l’app Flask
+from config import Config       # Charge ta config personnalisée
+from models import db, Photo        # Importe l’objet DB + le modèle Photo
+from routes.photo_routes import photo_bp        # Importe toutes tes routes
+import os                # Pour gérer les dossiers                      
 
-app = Flask(__name__)
+def create_app():               # Factory pattern (méthode pro)
+    app = Flask(__name__)       # Crée l’instance Flask
+    app.config.from_object(Config)      # Charge SECRET_KEY, DB URI, etc.
+    
+    # Dossier pour les images
+    app.config['UPLOAD_FOLDER'] = 'static/images'
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)     # Crée static/images si besoin
+    
+    # Initialisation
+    db.init_app(app)        # Connecte SQLAlchemy à l’app
+    
+    # Enregistrement les routes du Blueprint
+    app.register_blueprint(photo_bp)
+    
+    # Création des tables + données d'exemple
+    with app.app_context():             # Entre dans le contexte Flask (obligatoire pour DB)
+        db.create_all()                 # Crée les tables si elles n’existent pas
+        if Photo.query.count() == 0:    # Si table vide, ajoute des exemples
+            from datetime import date
+            exemples = [                # Liste de 6 Photo()
+                Photo(titre="Chargeur USB-C", image="chargeur.jpg", caption="Mon chargeur 65W"),
+                Photo(titre="Power Bank", image="power.jpg", caption="Batterie externe"),
+                Photo(titre="AirPods", image="air.jpg", caption="Écouteurs sans fil"),
+                Photo(titre="MacBook", image="ordi.jpg", caption="Mon ordi portable"),
+                Photo(titre="Parfum Dior", image="parfum.jpg", caption="Sauvage"),
+                Photo(titre="Lunettes", image="glass.jpg", caption="Ray-Ban"),
+            ]
+            db.session.bulk_save_objects(exemples)
+            db.session.commit()
+    
+    return app                          # Retourne l’app prête à être lancée
 
-# === CORRECTION : Ajoute ce filtre personnalisé ===
-@app.template_filter('strftime')
-def _jinja2_filter_strftime(date_obj, fmt='%d %B %Y'):
-    if isinstance(date_obj, str) and date_obj == 'now':
-        return datetime.now().strftime(fmt.replace('%Y', fmt))  # pour l'année courante
-    return date_obj.strftime(fmt)
-
-# Optionnel : mois en français (fonctionne sur Windows, Mac, Linux)
-try:
-    locale.setlocale(locale.LC_TIME, 'fr_FR.UTF-8')
-except:
-    try:
-        locale.setlocale(locale.LC_TIME, 'french')
-    except:
-        pass  # si ça ne marche pas, on laisse en anglais
-
-# === Tes données (inchangées) ===
-posts = [
-    {
-        "titre": "Le Mont Blanc au lever du soleil",
-        "date": date(2025, 8, 8),
-        "image": "chargeur.png",
-        "caption": "Août 2025 – Chamonix, France",
-        "contenu": "Photo prise à 5h47 depuis l’Aiguille du Midi..."
-    },
-    {
-        "titre": "Mon chat qui fait la sieste",
-        "date": date(2025, 10, 15),
-        "image": "power.png",
-        "caption": "Octobre 2025 – Chez moi",
-        "contenu": "Il dort 18h par jour. C’est officiellement son métier à temps plein. "
-                   "Quand il se réveille, c’est uniquement pour manger ou juger mon existence."
-    },
-    {
-        "titre": "Coucher de soleil à la plage",
-        "date": date(2025, 7, 20),
-        "image": "air.png",
-        "caption": "Été 2025 – Côte d’Azur",
-        "contenu": "Dernier soir de vacances. L’eau était encore chaude, le ciel complètement fou. "
-                   "Parfait pour terminer l’été en beauté."
-    },
-    {
-        "titre": "Le Mont Blanc au lever du soleil",
-        "date": date(2025, 8, 8),
-        "image": "laptop.png",
-        "caption": "Août 2025 – Chamonix, France",
-        "contenu": "Photo prise à 5h47 depuis l’Aiguille du Midi..."
-    },
-    {
-        "titre": "Mon chat qui fait la sieste",
-        "date": date(2025, 10, 15),
-        "image": "multi.png",
-        "caption": "Octobre 2025 – Chez moi",
-        "contenu": "Il dort 18h par jour. C’est officiellement son métier à temps plein. "
-                   "Quand il se réveille, c’est uniquement pour manger ou juger mon existence."
-    },
-    {
-        "titre": "Coucher de soleil à la plage",
-        "date": date(2025, 7, 20),
-        "image": "ordi.png",
-        "caption": "Été 2025 – Côte d’Azur",
-        "contenu": "Dernier soir de vacances. L’eau était encore chaude, le ciel complètement fou. "
-                   "Parfait pour terminer l’été en beauté."
-    },
-    {
-        "titre": "Le Mont Blanc au lever du soleil",
-        "date": date(2025, 8, 8),
-        "image": "parfum.png",
-        "caption": "Août 2025 – Chamonix, France",
-        "contenu": "Photo prise à 5h47 depuis l’Aiguille du Midi..."
-    },
-    {
-        "titre": "Mon chat qui fait la sieste",
-        "date": date(2025, 10, 15),
-        "image": "plaque.png",
-        "caption": "Octobre 2025 – Chez moi",
-        "contenu": "Il dort 18h par jour. C’est officiellement son métier à temps plein. "
-                   "Quand il se réveille, c’est uniquement pour manger ou juger mon existence."
-    },
-    {
-        "titre": "Coucher de soleil à la plage",
-        "date": date(2025, 7, 20),
-        "image": "glass.png",
-        "caption": "Été 2025 – Côte d’Azur",
-        "contenu": "Dernier soir de vacances. L’eau était encore chaude, le ciel complètement fou. "
-                   "Parfait pour terminer l’été en beauté."
-    }
-    # ... tes autres posts
-]
-
-posts.sort(key=lambda x: x["date"], reverse=True)
-
-@app.route('/')
-def blog():
-    return render_template('index.html', posts=posts, now=datetime.now())
-
-if __name__ == '__main__':
-    app.run(debug=True)
+if __name__ == '__main__':              # Si tu lances directement ce fichier
+    app = create_app()                  # Crée l’app
+    app.run(debug=True)            # Démarre le serveur en mode debug

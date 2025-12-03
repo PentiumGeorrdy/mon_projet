@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Ajouter une photo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { background:#faf9f7; font-family:sans-serif; padding:50px; }
+        form { max-width:500px; margin:0 auto; background:white; padding:40px; border-radius:20px; box-shadow:0 15px 40px rgba(0,0,0,0.1); }
+        input, textarea, button { width:100%; padding:12px; margin:10px 0; border-radius:10px; border:1px solid #ddd; }
+        button { background:#e67e22; color:white; border:none; font-size:1.1rem; cursor:pointer; }
+        a { color:#e67e22; text-decoration:none; display:inline-block; margin-top:20px; }
+    </style>
+</head>
+<body>
+<form method="POST" enctype="multipart/form-data">
+    <h2 style="text-align:center; color:#2d1e1a;">Nouvelle photo</h2>
+    <input type="text" name="titre" placeholder="Titre" required>
+    <input type="file" name="image" accept="image/*" required>
+    <textarea name="caption" placeholder="Légende (facultatif)" rows="3"></textarea>
+    <button type="submit">Ajouter la photo</button>
+</form>
+<div style="text-align:center;">
+    <a href="/">← Retour à la galerie</a>
+</div>
+</body>
+</html>
