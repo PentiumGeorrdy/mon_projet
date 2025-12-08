@@ -1,38 +1,66 @@
 from flask import Flask         # Crée l’app Flask
+from flask_login import LoginManager
+from flask_migrate import Migrate
 from config import Config       # Charge ta config personnalisée
-from models import db, Photo        # Importe l’objet DB + le modèle Photo
+from models import db, Photo, User        # Importe l’objet DB + le modèle Photo
 from routes.photo_routes import photo_bp        # Importe toutes tes routes
-import os                # Pour gérer les dossiers                      
+from routes.auth_routes import auth_bp
+import os                # Pour gérer les dossiers                    
 
 def create_app():               # Factory pattern (méthode pro)
     app = Flask(__name__)       # Crée l’instance Flask
     app.config.from_object(Config)      # Charge SECRET_KEY, DB URI, etc.
     
     # Dossier pour les images
-    app.config['UPLOAD_FOLDER'] = 'static/images'
+ 
+    app.config['UPLOAD_FOLDER'] = os.path.join(app.static_folder, 'images')
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)     # Crée static/images si besoin
     
     # Initialisation
     db.init_app(app)        # Connecte SQLAlchemy à l’app
+    migrate = Migrate(app, db)  
+    
+    login_manager = LoginManager()
+    login_manager.login_view = 'auth.login'
+    login_manager.init_app(app)
+    
+    @login_manager.user_loader
+    def load_user(user_id):
+        return User.query.get(int(user_id))
     
     # Enregistrement les routes du Blueprint
     app.register_blueprint(photo_bp)
+    app.register_blueprint(auth_bp)
     
     # Création des tables + données d'exemple
     with app.app_context():             # Entre dans le contexte Flask (obligatoire pour DB)
         db.create_all()                 # Crée les tables si elles n’existent pas
-        if Photo.query.count() == 0:    # Si table vide, ajoute des exemples
-            from datetime import date
-            exemples = [                # Liste de 6 Photo()
-                Photo(titre="Chargeur USB-C", image="chargeur.jpg", caption="Mon chargeur 65W"),
-                Photo(titre="Power Bank", image="power.jpg", caption="Batterie externe"),
-                Photo(titre="AirPods", image="air.jpg", caption="Écouteurs sans fil"),
-                Photo(titre="MacBook", image="ordi.jpg", caption="Mon ordi portable"),
-                Photo(titre="Parfum Dior", image="parfum.jpg", caption="Sauvage"),
-                Photo(titre="Lunettes", image="glass.jpg", caption="Ray-Ban"),
+        
+        # 1. On crée d’abord un utilisateur (obligatoire)
+        if User.query.count() == 0:
+            from werkzeug.security import generate_password_hash
+            admin = User(
+                username="admin",
+                password=generate_password_hash("admin123")  # mot de passe = admin123
+            )
+            db.session.add(admin)
+            db.session.commit()
+            print("Utilisateur admin créé")
+        
+        # 2. Ensuite, on crée des photos d’exemple
+        if Photo.query.count() == 0:
+            user = User.query.first()  # Récupère l'admin créé juste avant
+            exemples = [
+                Photo(titre="Chargeur USB-C", image="chargeur.png", caption="Mon chargeur 65W", user_id=user.id),
+                Photo(titre="Power Bank",     image="power.png",    caption="Batterie externe", user_id=user.id),
+                Photo(titre="AirPods",        image="air.png",      caption="Écouteurs sans fil", user_id=user.id),
+                Photo(titre="MacBook",        image="ordi.png",     caption="Mon ordi portable", user_id=user.id),
+                Photo(titre="Parfum Dior",    image="parfum.png",   caption="Sauvage", user_id=user.id),
+                Photo(titre="Lunettes",       image="glass.png",    caption="Ray-Ban Wayfarer", user_id=user.id),
             ]
             db.session.bulk_save_objects(exemples)
             db.session.commit()
+            print("6 photos insérées avec succès !")
     
     return app                          # Retourne l’app prête à être lancée
 

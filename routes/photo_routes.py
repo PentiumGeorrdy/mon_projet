@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, jsonify, current_app
+from flask_login import login_required, current_user
 from models import db, Photo
 from werkzeug.utils import secure_filename
 import os
@@ -47,3 +48,9 @@ def supprimer(photo_id):
         return jsonify({'status': 'success'})
     
     return redirect(url_for('photo.index'))
+
+@photo_bp.route('/mes-articles')
+@login_required
+def mes_articles():
+    photos = Photo.query.filter_by(user_id=current_user.id).order_by(Photo.date.desc()).all()
+    return render_template('mes_articles.html', posts=photos)
