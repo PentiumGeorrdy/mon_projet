@@ -15,6 +15,8 @@ def create_app():               # Factory pattern (méthode pro)
  
     app.config['UPLOAD_FOLDER'] = os.path.join(app.static_folder, 'images')
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)     # Crée static/images si besoin
+    app.config['UPLOAD_FOLDER'] = os.path.join(app.static_folder, 'profil')
+    os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)     # Crée static/profil si besoin
     
     # Initialisation
     db.init_app(app)        # Connecte SQLAlchemy à l’app
@@ -41,8 +43,11 @@ def create_app():               # Factory pattern (méthode pro)
             from werkzeug.security import generate_password_hash
             admin = User(
                 username="admin",
-                password=generate_password_hash("admin123")  # mot de passe = admin123
+                nom="Admin",
+                prenom="Super",
+                profil_picture="defaut.jpg"
             )
+            admin.set_password("admin123")   # Hash du mot de passe
             db.session.add(admin)
             db.session.commit()
             print("Utilisateur admin créé")

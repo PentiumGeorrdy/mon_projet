@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Profil de {{ user.prenom }} {{ user.nom }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-gradient text-white text-center py-4" style="background: linear-gradient(45deg, #e67e22, #f39c12);">
+                    <h2 class="mb-0">Profil</h2>
+                </div>
+                <div class="card-body text-center p-5">
+                    <img src="{{ url_for('static', filename='profil/' + user.profil_picture) }}"
+                         alt="Photo de profil"
+                         class="rounded-circle mb-4 shadow"
+                         style="width: 180px; height: 180px; object-fit: cover; border: 5px solid white;">
+                    
+                    <h3 class="mb-3">{{ user.prenom }} {{ user.nom }}</h3>
+                    <p class="text-muted fs-5">@{{ user.username }}</p>
+
+                    <div class="row mt-4 text-start">
+                        <div class="col-sm-6">
+                            <p><strong>Inscrit le :</strong> {{ user.date_inscription.strftime('%d %B %Y à %H:%M') }}</p>
+                            <p><strong>Dernière connexion :</strong> 
+                                {% if user.derniere_connexion %}
+                                    {{ user.derniere_connexion.strftime('%d %B %Y à %H:%M') }}
+                                {% else %}
+                                    Jamais connecté
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p><strong>Nombre de photos :</strong> {{ user.photos|length }}</p>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('photo.mes_articles') }}" class="btn btn-outline-primary btn-lg mt-3">
+                        Voir mes photos
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

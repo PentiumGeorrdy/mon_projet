@@ -112,3 +112,42 @@ h1
         font-size: 28px;
         cursor: pointer;
     }
+
+.user-section {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #ffffff;
+            border-bottom: 1px solid #eee;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .user-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 12px;
+            border: 2px solid #f0f0f0;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        
+        .post-date {
+            color: #888;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;       /* Pour le border-radius */
+            margin-bottom: 20px;
+        }

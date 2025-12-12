@@ -5,24 +5,48 @@
 {% block content %}
 <div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-7">
             <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="mb-0">Créer un compte</h2>
+                </div>
                 <div class="card-body p-5">
-                    <h2 class="text-center mb-4">Inscription</h2>
-                    
-                    <form method="POST">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Prénom</label>
+                                <input type="text" name="prenom" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom</label>
+                                <input type="text" name="nom" class="form-control" required>
+                            </div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label">Nom d'utilisateur</label>
                             <input type="text" name="username" class="form-control" required>
                         </div>
-                        <div class="mb-4">
+
+                        <div class="mb-3">
                             <label class="form-label">Mot de passe</label>
                             <input type="password" name="password" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-success w-100 btn-lg">S'inscrire</button>
+
+                        <div class="mb-4">
+                            <label class="form-label">Photo de profil (optionnel)</label>
+                            <input type="file" name="profil_picture" class="form-control" accept="image/*">
+                            <small class="text-muted">JPG, PNG, max 2 Mo</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">S'inscrire</button>
+                        </div>
                     </form>
-                    
-                    <p class="text-center mt-4">Déjà un compte ? <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+
+                    <p class="text-center mt-4">
+                        Déjà un compte ? <a href="{{ url_for('auth.login') }}">Se connecter</a>
+                    </p>
                 </div>
             </div>
         </div>

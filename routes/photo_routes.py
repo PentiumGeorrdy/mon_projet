@@ -3,19 +3,23 @@ from flask_login import login_required, current_user
 from models import db, Photo
 from werkzeug.utils import secure_filename
 import os
+from sqlalchemy.orm import joinedload
 
 photo_bp = Blueprint('photo', __name__)
 
 @photo_bp.route('/')                       # Blueprint nommé "photo" 
 def index():                                # Page d’accueil
-    photos = Photo.query.order_by(Photo.date.desc()).all()
+    #Chargement des utilisateurs avec leurs photos
+    photos = Photo.query.options(joinedload(Photo.auteur)).order_by(Photo.date.desc()).all()
     return render_template('index.html', posts=photos)
 
 @photo_bp.route('/ajouter', methods=['GET', 'POST'])
+@login_required
 def ajouter():
     if request.method == 'POST':
         titre = request.form['titre']
         caption = request.form.get('caption', '')
+        user_id = request.form.get('user_id')  
         fichier = request.files['image']
         
         if fichier and fichier.filename:
@@ -23,7 +27,7 @@ def ajouter():
             chemin = os.path.join(current_app.config['UPLOAD_FOLDER'], nom)
             fichier.save(chemin)                                # Sauvegarde dans static/images
             
-            nouvelle = Photo(titre=titre, caption=caption, image=nom)
+            nouvelle = Photo(titre=titre, caption=caption,user_id=current_user.id, image=nom)
             db.session.add(nouvelle)
             db.session.commit()
             

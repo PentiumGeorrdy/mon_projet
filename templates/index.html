@@ -15,12 +15,31 @@
 
 <a href="{{ url_for('photo.ajouter') }}" class="add-btn">Ajouter une photo</a>
 
-<!-- Boucle Jinja qui affiche chaque photo -->
+<!-- Boucle qui affiche chaque photo -->
 <div class="gallery">
     {% for post in posts %}
     <div class="card">
         <button class="delete-btn" data-id="{{ post.id }}">×</button>
         
+        <!-- ========== NOUVELLE SECTION UTILISATEUR ========== -->
+        <!-- Cette div va AU-DESSUS de l'image -->
+        <div class="user-section">
+            <!-- Photo de profil -->
+            <img src="{{ url_for('static', filename='profil/' + post.auteur.profil_picture) }}" 
+                 class="user-avatar"
+                 alt="{{ post.auteur.username }}"
+                 onerror="this.src='{{ url_for('static', filename='profil/default.jpg') }}'">
+            
+            <!-- Infos utilisateur -->
+            <div>
+                <p class="user-name">{{ post.auteur.prenom }} {{ post.auteur.nom }}</p>
+                <p class="post-date">
+                    📅 {{ post.date.strftime('%d/%m/%Y') }}
+                </p>
+            </div>
+        </div>
+        <!-- ========== FIN SECTION UTILISATEUR ========== -->
+
         <img src="{{ url_for('static', filename='images/' + post.image) }}" alt="{{ post.titre }}">
 
         <div class="info">
